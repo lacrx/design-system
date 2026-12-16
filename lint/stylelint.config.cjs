@@ -1,74 +1,17 @@
 // Shared Stylelint config: forces every visual value through a design token.
 //
-// The property list below is the enforcement half of the rules written into a
-// consuming project's CLAUDE.md by `design-system init` (see
-// templates/claude-md-design.md). A rule documented there is enforced here.
+// The property list (lint/properties.cjs) is the enforcement half of the rules
+// written into a consuming project's CLAUDE.md by `design-system init` (see
+// templates/claude-md-design.md). A rule documented there is enforced here, and
+// `design-system inline` applies the same list to style attributes.
 
-// `border` and `background` are deliberately absent: `expandShorthand` splits
-// them and checks the longhands below, so `border: 1px solid var(--x)` passes
-// while `border: 1px solid #ccc` is caught on its colour.
-const COLOR_PROPS = [
-  'color',
-  'background-color',
-  'border-color',
-  'border-top-color',
-  'border-right-color',
-  'border-bottom-color',
-  'border-left-color',
-  'outline-color',
-  'box-shadow',
-  'text-decoration-color',
-  'fill',
-  'stroke',
-];
-
-const SPACING_PROPS = [
-  'margin',
-  'margin-top',
-  'margin-right',
-  'margin-bottom',
-  'margin-left',
-  'margin-block',
-  'margin-inline',
-  'padding',
-  'padding-top',
-  'padding-right',
-  'padding-bottom',
-  'padding-left',
-  'padding-block',
-  'padding-inline',
-  'gap',
-  'row-gap',
-  'column-gap',
-];
-
-const RADIUS_PROPS = ['border-radius'];
-
-const TYPE_PROPS = ['font-size', 'font-family'];
-
-// Values that are not design decisions and so never need a token. Zero, auto
-// and percentages are layout maths; the keywords are CSS plumbing.
-//
-// NOTE: ignoreValues must stay a flat array. The hash form keyed by property
-// regex is documented by the plugin but does not match in v1.10.x, so every
-// key silently falls through and the whole list stops working. Exact-string
-// keys do work if per-property sets are ever needed.
-const IGNORED_VALUES = [
-  // color-mix is only allowed when it is mixing tokens, not raw colours.
-  '/^color-mix\\(.*var\\(--.*\\)$/',
-  'transparent',
-  'inherit',
-  'currentColor',
-  'currentcolor',
-  'none',
-  'initial',
-  'unset',
-  'revert',
-  'auto',
-  '0',
-  '/^-?\\d+(\\.\\d+)?%$/',
-  '/^-?\\d+(\\.\\d+)?fr$/',
-];
+const {
+  COLOR_PROPS,
+  SPACING_PROPS,
+  RADIUS_PROPS,
+  TYPE_PROPS,
+  IGNORED_VALUES,
+} = require('./properties.cjs');
 
 module.exports = {
   plugins: ['stylelint-declaration-strict-value'],
@@ -82,7 +25,8 @@ module.exports = {
         // variable; the size properties keep functions because calc() and
         // clamp() on top of tokens are legitimate.
         //
-        // NOTE: exact property keys work here, regex keys do not (see above).
+        // NOTE: exact property keys work here, regex keys do not (see
+        // properties.cjs).
         ignoreFunctions: Object.fromEntries([['', true], ...COLOR_PROPS.map((p) => [p, false])]),
         expandShorthand: true,
         disableFix: true,

@@ -133,8 +133,8 @@ export function watchTokens(options = {}) {
     }, 150);
   };
 
-  // Recursive watch is only supported on Linux from Node 20, hence the engines
-  // floor in package.json.
+  // Recursive watch is only supported on Linux from Node 20. The engines floor
+  // is 22 because Style Dictionary 5 requires it.
   const watcher = watch(source, { recursive: true }, (event, filename) => {
     if (filename && filename.endsWith('.json')) {
       console.log(`\n${filename} changed, rebuilding...`);

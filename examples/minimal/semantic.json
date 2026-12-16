@@ -1,22 +1,22 @@
 {
   "bg": {
     "$type": "color",
-    "primary": { "$value": "{color.neutral.0}" },
-    "inverse": { "$value": "{color.neutral.900}" }
+    "primary": { "$value": "{color.neutral.0}", "$description": "Page background" },
+    "inverse": { "$value": "{color.neutral.900}", "$description": "Dark sections, footers" }
   },
   "text": {
     "$type": "color",
-    "primary":   { "$value": "{color.neutral.900}" },
-    "secondary": { "$value": "{color.neutral.700}" },
-    "muted":     { "$value": "{color.neutral.500}" },
-    "inverse":   { "$value": "{color.neutral.0}" }
+    "primary":   { "$value": "{color.neutral.900}", "$description": "Body text" },
+    "secondary": { "$value": "{color.neutral.700}", "$description": "Supporting text" },
+    "muted":     { "$value": "{color.neutral.500}", "$description": "Captions and placeholders, never body copy" },
+    "inverse":   { "$value": "{color.neutral.0}", "$description": "Text on bg.inverse" }
   },
   "accent": {
     "$type": "color",
-    "primary": { "$value": "{color.neutral.900}" }
+    "primary": { "$value": "{color.neutral.900}", "$description": "Buttons and links" }
   },
   "border": {
     "$type": "color",
-    "default": { "$value": "{color.neutral.200}" }
+    "default": { "$value": "{color.neutral.200}", "$description": "Rules and card borders" }
   }
 }

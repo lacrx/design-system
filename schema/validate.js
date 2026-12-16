@@ -24,8 +24,9 @@ const schema = JSON.parse(
  * Validate every token file under `source`.
  *
  * Returns { errors, warnings }. Errors are violations that break the build or
- * the token contract. Warnings are pre-2025.10 value forms that still build;
- * `design-system validate --strict` promotes them to errors.
+ * the token contract. Warnings still build: pre-2025.10 value forms, and a
+ * semantic token with no `$description`. `design-system validate --strict`
+ * promotes them to errors.
  */
 export function validate({ source = 'tokens' } = {}) {
   const dir = resolve(source);
@@ -107,6 +108,13 @@ export function validate({ source = 'tokens' } = {}) {
         }
       }
 
+      // The description is what tells an agent which role to pick, and
+      // `design-system index` puts it in front of the agent. A theme only
+      // re-points a role the semantic layer already describes.
+      if (rolesOnly && !theme && !token.$description) {
+        warnings.push(`${relPath}: ${dotted} has no $description saying what the role is for`);
+      }
+
       if (rolesOnly && refs.length === 0) {
         errors.push(
           `${relPath}: ${dotted}.$value should reference a primitive (e.g. {color.blue.600}), got ${JSON.stringify(token.$value)}`,
@@ -159,7 +167,7 @@ export function runValidate(options = {}) {
 
   if (failures === 0) {
     const note = warnings.length
-      ? ` ${warnings.length} legacy value form(s); run with --strict to list them.`
+      ? ` ${warnings.length} warning(s) (legacy value forms, missing descriptions); run with --strict to list them.`
       : '';
     console.log(`Token files valid.${note}`);
     return 0;

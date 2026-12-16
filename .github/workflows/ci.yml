@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 20 is the engines floor: recursive fs.watch on Linux starts there.
-        node: ['20', '22']
+        # 22 is the engines floor: Style Dictionary 5 declares node >=22.
+        node: ['22', '24']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,5 +24,6 @@ jobs:
       - name: Examples must validate and build
         run: |
           node bin/cli.js validate --source examples/minimal
-          node bin/cli.js validate --source examples/full
+          node bin/cli.js validate --strict --source examples/full
           node bin/cli.js build --source examples/full --output /tmp/ci-tokens
+          node bin/cli.js index --source examples/full --output /tmp/ci-tokens/TOKENS.md
