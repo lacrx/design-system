@@ -3,13 +3,14 @@
 const command = process.argv[2];
 const args = process.argv.slice(3);
 
-function parseFlags(args) {
-  const flags = {};
+function parseFlags(args, { positional = false } = {}) {
+  const flags = { files: [] };
   const takesValue = {
     '--source': 'source',
     '--output': 'output',
     '--filename': 'filename',
     '--level': 'level',
+    '--baseline': 'baseline',
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -35,6 +36,11 @@ function parseFlags(args) {
       continue;
     }
 
+    if (arg === '--write-baseline') {
+      flags.writeBaseline = true;
+      continue;
+    }
+
     if (arg in takesValue) {
       const value = args[i + 1];
       if (value === undefined || value.startsWith('-')) {
@@ -42,6 +48,11 @@ function parseFlags(args) {
       }
       flags[takesValue[arg]] = value;
       i++;
+      continue;
+    }
+
+    if (positional && !arg.startsWith('-')) {
+      flags.files.push(arg);
       continue;
     }
 
@@ -69,6 +80,13 @@ function usage() {
   console.log('  contrast            Check declared colour pairs against WCAG 2.1');
   console.log('    --source <dir>    Token source directory (default: tokens)');
   console.log('    --level <AA|AAA>  Override the level each pair declares');
+  console.log('  index               Write a Markdown index of semantic tokens for agents');
+  console.log('    --source <dir>    Token source directory (default: tokens)');
+  console.log('    --output <file>   Index file (default: TOKENS.md)');
+  console.log('    --check           Fail if the index is stale; write nothing');
+  console.log('  inline [files...]   Find hardcoded values in style attributes (JSX, markup)');
+  console.log('    --baseline <file> Allow the per-file counts recorded in <file>');
+  console.log('    --write-baseline  Record the current counts in the baseline file');
 }
 
 try {
@@ -95,6 +113,18 @@ try {
       const flags = parseFlags(args);
       const { runContrast } = await import('../schema/contrast.js');
       process.exitCode = runContrast(flags);
+      break;
+    }
+    case 'index': {
+      const flags = parseFlags(args);
+      const { writeIndex } = await import('../schema/index.js');
+      writeIndex(flags);
+      break;
+    }
+    case 'inline': {
+      const flags = parseFlags(args, { positional: true });
+      const { runInline } = await import('../schema/inline.js');
+      process.exitCode = runInline(flags);
       break;
     }
     case 'help':

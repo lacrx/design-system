@@ -67,8 +67,8 @@ export async function init() {
   console.log(`  ${step++}. Edit tokens/primitives.json with your color palette`);
   console.log(`  ${step++}. Edit tokens/semantic.json to map roles to primitives`);
   console.log(`  ${step++}. Fill in DESIGN.md with your visual direction`);
-  console.log(`  ${step++}. Run: npm run build:tokens`);
-  console.log(`  ${step++}. Run: npm run lint:css`);
+  console.log(`  ${step++}. Run: npm run build:tokens && npm run index:tokens`);
+  console.log(`  ${step++}. Run: npm run lint:css && npm run lint:inline`);
   console.log(`  ${step++}. Run: npm run contrast:tokens`);
 }
 
@@ -135,7 +135,9 @@ function updatePackageJson() {
     ['build:tokens', 'design-system build --js'],
     ['validate:tokens', 'design-system validate'],
     ['contrast:tokens', 'design-system contrast'],
+    ['index:tokens', 'design-system index'],
     ['lint:css', 'stylelint "**/*.css"'],
+    ['lint:inline', 'design-system inline'],
   ]) {
     if (project.scripts[name]) {
       console.log(`  ${name} script already exists`);

@@ -4,10 +4,10 @@ Cross-project design token infrastructure. Provides build pipeline, lint config,
 
 ## Architecture
 - `build/` - Style Dictionary config, build script, and `js.js` (the JS/TS module emitter)
-- `lint/` - Shareable Stylelint config (bans hardcoded values)
-- `schema/` - `tokens.schema.json` (DTCG structure, JSON Schema 2020-12), `values.js` (per-`$type` value rules from DTCG 2025.10), `tokens.js` (shared file reading and tree walking), `validate.js` (schema, value and reference checks), `contrast.js` (WCAG 2.1 pair checking)
+- `lint/` - Shareable Stylelint config (bans hardcoded values) and `properties.cjs`, the property list it shares with `inline`
+- `schema/` - `tokens.schema.json` (DTCG structure, JSON Schema 2020-12), `values.js` (per-`$type` value rules from DTCG 2025.10), `tokens.js` (shared file reading and tree walking), `validate.js` (schema, value and reference checks), `contrast.js` (WCAG 2.1 pair checking), `index.js` (the agent token index), `inline.js` (style-attribute checker)
 - `templates/` - Files scaffolded into consuming projects via `init`
-- `bin/cli.js` - CLI entry point (`init`, `build`, `validate`)
+- `bin/cli.js` - CLI entry point (`init`, `build`, `validate`, `contrast`, `index`, `inline`)
 - `examples/` - Reference token sets (minimal and full)
 - `test/` - `node --test` suite; covers build, CLI, validator, scaffold, and the lint config
 
@@ -22,7 +22,9 @@ Style Dictionary `^5` is a hard floor: on 4.x a spec-conformant dimension compil
 - `design-system init` - scaffold tokens, DESIGN.md, lint config, scripts, and the devDependency into a project
 - `design-system build` - compile tokens/ to dist/tokens.css in the current project (`--js` also emits tokens.js and tokens.d.ts; `--check` fails on stale output and writes nothing)
 - `design-system contrast` - check declared colour pairs against WCAG 2.1 in every theme
-- `design-system validate` - schema-check token files, check each value against its `$type`, and resolve every reference (`--strict` also fails on legacy value forms)
+- `design-system validate` - schema-check token files, check each value against its `$type`, and resolve every reference (warns on legacy value forms and semantic tokens with no `$description`; `--strict` fails on them)
+- `design-system index` - write TOKENS.md for agents: semantic and component tokens with their descriptions, then the size scales; no colour primitives (`--check` fails when stale)
+- `design-system inline` - flag hardcoded values in style attributes (`--baseline`, `--write-baseline`)
 - `npm test` - run the suite
 
 ## Rules
@@ -30,7 +32,8 @@ Style Dictionary `^5` is a hard floor: on 4.x a spec-conformant dimension compil
 - Token files use DTCG format exclusively.
 - All CSS output uses `outputReferences: true` so semantic tokens reference primitives via `var()`.
 - `build/` and `schema/` are exported as library APIs via `index.js`, so they throw; only `bin/cli.js` sets an exit code.
-- The lint property list and `templates/claude-md-design.md` are two halves of one contract. Change one, change the other, and cover it in `test/lint.test.js`.
+- The lint property list (`lint/properties.cjs`) and `templates/claude-md-design.md` are two halves of one contract. Change one, change the other, and cover it in `test/lint.test.js`. `inline` reads the same list, so it cannot drift from Stylelint.
+- The token index must name variables exactly as the CSS build does (`cssVariable` in `schema/index.js`); `test/index.test.js` checks every indexed name against a real build. It carries no timestamp, so `--check` is meaningful.
 - Theme output shape lives in `build/config.js` (`blocksForTheme`). A theme named `dark` answers `prefers-color-scheme` and an explicit `data-theme`; any other theme is opt-in only.
 - A theme overriding a semantic role is not a duplicate definition. `schema/validate.js` indexes the base layer first for exactly this reason.
 - Custom formats must pass `usesDtcg` through to `formattedVariables`, or every value renders as `undefined`.

@@ -71,6 +71,8 @@ test('wires the lint tooling the scaffolded config needs to run', () => {
     }
     assert.equal(readJson(project.dir, 'package.json').scripts['lint:css'], 'stylelint "**/*.css"');
     assert.equal(readJson(project.dir, 'package.json').scripts['contrast:tokens'], 'design-system contrast');
+    assert.equal(readJson(project.dir, 'package.json').scripts['lint:inline'], 'design-system inline');
+    assert.equal(readJson(project.dir, 'package.json').scripts['index:tokens'], 'design-system index');
   } finally {
     project.cleanup();
   }

@@ -10,11 +10,11 @@
       "$type": "color",
       "default": { "$value": "{text.inverse}", "$description": "Label on the resting fill" }
     },
-    "radius":  { "$type": "dimension", "default": { "$value": "{radius.md}" } },
+    "radius":  { "$type": "dimension", "default": { "$value": "{radius.md}", "$description": "Corner radius of every button size" } },
     "padding": {
       "$type": "dimension",
-      "x": { "$value": "{space.lg}" },
-      "y": { "$value": "{space.sm}" }
+      "x": { "$value": "{space.lg}", "$description": "Horizontal padding inside the button" },
+      "y": { "$value": "{space.sm}", "$description": "Vertical padding inside the button" }
     }
   }
 }

@@ -12,7 +12,7 @@ data and what happens to it, nothing about how it looks.
 The package is not published to npm. Install it from a release tarball:
 
 ```sh
-npm install --save-dev https://github.com/lacrx/design-system/archive/refs/tags/v0.2.0.tar.gz
+npm install --save-dev https://github.com/lacrx/design-system/archive/refs/tags/v0.3.0.tar.gz
 ```
 
 Not `github:lacrx/design-system`: that form has no ref, so a fresh install
@@ -21,8 +21,7 @@ with no lockfile takes whatever `main` is at that moment, and npm records
 `npm ci` then needs SSH access to a public repo. `init` writes the pinned
 tarball for you.
 
-Requires Node 20 or newer. The `--watch` flag uses recursive `fs.watch`, which
-Linux only supports from Node 20.
+Requires Node 22 or newer, because Style Dictionary 5 does.
 
 ## Quick start
 
@@ -30,7 +29,9 @@ Linux only supports from Node 20.
 npx design-system init     # scaffold tokens, DESIGN.md, lint config, scripts
 npm install                # pull in the dependency init just added
 npm run build:tokens       # tokens/ -> dist/tokens.css
+npm run index:tokens       # tokens/ -> TOKENS.md, the role list for agents
 npm run lint:css           # fail on any hardcoded visual value
+npm run lint:inline        # same, for style={{ }} and style="" attributes
 npm run contrast:tokens    # fail on a colour pair that misses WCAG AA
 ```
 
@@ -41,15 +42,18 @@ after the package is updated.
 
 | Command | What it does |
 | --- | --- |
-| `design-system init` | Scaffold `tokens/`, `DESIGN.md`, `.stylelintrc.json`, CLAUDE.md rules, and the `build:tokens` / `validate:tokens` / `lint:css` scripts. Adds itself, Stylelint and the Stylelint plugin to `devDependencies`. |
+| `design-system init` | Scaffold `tokens/`, `DESIGN.md`, `.stylelintrc.json`, CLAUDE.md rules, and the `build:tokens` / `validate:tokens` / `index:tokens` / `lint:css` / `lint:inline` / `contrast:tokens` scripts. Adds itself, Stylelint and the Stylelint plugin to `devDependencies`. |
 | `design-system build` | Compile every token file to CSS custom properties. |
 | `design-system validate` | Check token files against the schema, check each value against its `$type`, and resolve every reference. |
 | `design-system contrast` | Check declared colour pairs against WCAG 2.1, in every theme. |
+| `design-system index` | Write `TOKENS.md`: every semantic and component token with its CSS variable, type and `$description`, then the size scales. No colour primitives. |
+| `design-system inline [files...]` | Find hardcoded values in `style={{ }}` and `style=""` attributes. |
 
 Both `build` and `validate` take `--source <dir>` (default `tokens`). `build`
 also takes `--output <dir>` (default `dist`), `--filename <name>` (default
 `tokens.css`), `--watch`, `--js` and `--check`. `validate` takes `--strict`,
-which also fails on pre-2025.10 value forms. `contrast` takes `--level AA|AAA`
+which also fails on its warnings: pre-2025.10 value forms and semantic tokens
+with no `$description`. `contrast` takes `--level AA|AAA`
 to override what each pair declares.
 
 Unknown flags are an error rather than being silently ignored.
@@ -184,6 +188,49 @@ a guess.
 Those two lines above are real: the example palette in this repo failed AA on
 `text.muted` in both themes when the checker was first run, and its `warm`
 ramp had step 900 lighter than step 800. Both are fixed.
+
+## A token index for agents
+
+A coding agent picks a token by name and description. Given the whole token
+set, it sees `--color-blue-500` next to `--bg-primary` as equal options and
+often takes the primitive. `design-system index` writes a short Markdown file
+of the roles, then the spacing, font-size and radius scales with their values.
+Colour primitives are left out:
+
+```md
+| Variable | Type | Use for |
+|---|---|---|
+| `--text-muted` | color | Captions; text on `--bg-primary`; changes per theme |
+```
+
+Point the project's CLAUDE.md or AGENTS.md at it. The output has no date in
+it, so it only changes when the tokens do. `index --check` fails in CI when the
+file is stale. `--output` sets the file.
+
+The `Use for` column is each token's `$description`. Write it for the agent.
+Say what the role is for, and name any neighbour it is easy to confuse with. `validate` warns about a semantic token without one.
+
+## Style attributes
+
+Stylelint reads stylesheets only, so `style={{ padding: "12px" }}` in a
+component passes lint. `design-system inline` scans `.jsx`, `.tsx`, `.astro`,
+`.html`, `.vue` and `.svelte` files, or the files and globs you name. It
+applies the property list the Stylelint config uses, from
+`lint/properties.cjs`. A bare JSX number on a size property counts, since React
+renders it as pixels. A value it cannot read statically, such as a variable,
+is skipped.
+
+For a codebase with existing findings, record them once and fail only on new
+ones:
+
+```sh
+design-system inline --baseline inline-baseline.json --write-baseline
+design-system inline --baseline inline-baseline.json
+```
+
+A file fails when it has more findings than its baseline count. When a file
+drops below its count, the command says so; rerun `--write-baseline` to lock
+the improvement in.
 
 ## Keeping the build honest
 
